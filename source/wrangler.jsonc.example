@@ -1,0 +1,16 @@
+{
+  "name": "kbs-production-portal",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-12-06",
+  "build": {
+    "command": "node build.mjs"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kbs-production",
+      "database_id": "REPLACE_WITH_DATABASE_ID",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "commit": "fd5b0e5162d4aef1786f5436a18617ea7a66091b",
+  "export_date": "2026-12-06",
+  "files": {
+    ".gitignore": "fe56da5f27d174b011ca65d2c1c9be83ca19ce1428e1594f8ed3ca037e8814ed",
+    ".openai/hosting.json": "db9a50ca03f504dc1aabb08b9a5491667d06ee41b34ae36cef694fe6d2cdc2b9",
+    "build.mjs": "f9e8845f34072e722bf84eba69f971642f2f7b3b90b4a304b2c7d5aa92b02798",
+    "drizzle/0000_login_attempts.sql": "38a8a2ae5f71056c58756f6db3979e0794780cea9ed62391e0d9704f50209b20",
+    "drizzle/meta/_journal.json": "f2c36d9474e7ea091d52c5dc1b956bee627e7508dfae4aa0cdee445894418957",
+    "prepare-template.py": "7dcc420be882126aff64da57e62807e823a128543dd050771b743492788f3a12",
+    "web/app.js": "03c4f12fcda435b3ff28827d69a0410ad647d3ee0abe4399a3150c50503611c7",
+    "web/index.html": "896a8cdb14befaeccd632c2bec2709021fff4f73c1d53dc2a5962bcd3d70cd32",
+    "web/kbs-theme.css": "b983c4612d97d5db6bdfc4e6cb58f81a17651e506c65ba3de4445de86bfdc0fd",
+    "web/navigation.js": "f388d659c417a7369ab224abc4e654ae9582dfb8621b85c1e5b21da8a7252143",
+    "web/report-template.js": "d3d9af1e804ffb6db52bb8df781f4438949523016d952909173423a987ea4431",
+    "web/split.js": "39c39306c6b0a2da0182e96b73ee456c1b68928825a2b7896e4556fc0c64e97f",
+    "web/style.css": "8a5e8eacece0dad7fccad3df991b8df5bf6333172e55f8982ce3dc20286b4953",
+    "web/workbook.js": "60f20f133b854fde85f40f1ed659f6fe94c3e85eafc709cc0bdfbda5eb03080f",
+    "worker/index.js": "710dee2fafc672c80a8cbbe77cbb9723a7bcce26e290738a4ba44f822e153732"
+  }
+}
