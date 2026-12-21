@@ -1,0 +1,567 @@
+/* Scoped styles for PD-03-F-05: تقرير متابعة إنتاج قسم خلط الوصلات */
+#followupView .fu-mode-card {
+  margin-bottom: 13px;
+  padding: 15px 17px;
+  display: grid;
+  gap: 13px;
+}
+
+#followupView .fu-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#followupView .fu-mode-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 4px;
+  background: var(--brand-paper, #f4f7fc);
+  border: 1px solid var(--brand-border, #dce6f2);
+  border-radius: 12px;
+}
+
+#followupView .fu-mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--kbs-ink, #18324d);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  min-height: 40px;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#followupView .fu-mode-btn[aria-pressed="true"] {
+  background: var(--brand-blue, #176ab2);
+  color: #fff;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--brand-blue, #176ab2) 22%, transparent);
+}
+
+#followupView .fu-target-grid {
+  display: grid;
+  gap: 9px;
+}
+
+#followupView .fu-target-grid.is-lines {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#followupView .fu-target-grid.is-machines {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#followupView .fu-target-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  text-align: right;
+  padding: 12px 14px;
+  border: 1px solid var(--brand-border, #dce6f2);
+  background: var(--brand-paper, #f4f7fc);
+  border-radius: 13px;
+  color: var(--kbs-ink, #18324d);
+  min-height: 60px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#followupView .fu-target-btn strong {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#followupView .fu-target-btn small {
+  font-size: 11.5px;
+  color: var(--muted, #617b95);
+  line-height: 1.4;
+}
+
+#followupView .fu-target-btn[aria-pressed="true"] {
+  border-color: var(--brand-blue, #176ab2);
+  background: color-mix(in srgb, var(--brand-blue, #176ab2) 8%, #fff);
+  color: var(--brand-deep, #0c4da2);
+  box-shadow: inset 0 0 0 1px var(--brand-blue, #176ab2), 0 4px 12px color-mix(in srgb, var(--brand-blue, #176ab2) 10%, transparent);
+}
+
+#followupView .fu-target-btn[aria-pressed="true"] small {
+  color: var(--brand-blue, #176ab2);
+}
+
+#followupView .fu-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#followupView .fu-engineer-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--kbs-ink, #18324d);
+}
+
+#followupView .fu-engineer-field input {
+  width: 190px;
+  min-height: 38px;
+  font-size: 14px;
+  padding: 6px 10px;
+}
+
+#followupView .fu-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#followupView .fu-date-auto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--brand-paper, #f4f7fc);
+  border: 1px solid var(--brand-border, #dce6f2);
+  font-size: 13px;
+  color: var(--kbs-ink, #18324d);
+  font-weight: 600;
+}
+
+#followupView .fu-date-auto bdi {
+  font-weight: 700;
+  color: var(--brand-deep, #0c4da2);
+}
+
+#followupView .fu-plan-hint {
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand-blue, #176ab2) 6%, #fff);
+  border: 1px solid var(--brand-border, #dce6f2);
+  color: var(--kbs-ink, #18324d);
+}
+
+#followupView .fu-plan-hint.is-empty {
+  background: var(--brand-paper, #f4f7fc);
+  border-color: var(--brand-border, #dce6f2);
+  color: var(--muted, #617b95);
+}
+
+#followupView .fu-ratio-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand-aqua, #0fbfb4) 10%, #fff);
+  border: 1px solid color-mix(in srgb, var(--brand-aqua, #0fbfb4) 35%, #fff);
+  color: var(--kbs-ink, #18324d);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#followupView .fu-ratio-box.is-low {
+  background: #fff6e8;
+  border-color: #eed6ab;
+  color: #7c510a;
+}
+
+#followupView .fu-fault-group {
+  border: 1px solid var(--brand-border, #dce6f2);
+  border-radius: 12px;
+  padding: 11px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px 10px;
+  background: var(--brand-paper, #f4f7fc);
+}
+
+#followupView .fu-fault-legend {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brand-deep, #0c4da2);
+  padding-inline: 5px;
+}
+
+#followupView .fu-fault-manager {
+  margin-top: 14px;
+  padding: 13px 16px;
+}
+
+#followupView .fu-fault-manager summary {
+  font-weight: 700;
+  color: var(--kbs-ink, #18324d);
+  cursor: pointer;
+}
+
+#followupView .fu-fault-manager summary span {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--muted, #617b95);
+  margin-inline-start: 6px;
+}
+
+#followupView .fu-fault-form {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: end;
+}
+
+#followupView .fu-fault-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#followupView .fu-fault-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+#followupView .fu-fault-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--brand-paper, #f4f7fc);
+  border: 1px solid var(--brand-border, #dce6f2);
+  border-radius: 9px;
+  padding: 5px 9px;
+  font-size: 12px;
+  color: var(--kbs-ink, #18324d);
+}
+
+#followupView .fu-fault-item bdi {
+  font-weight: 700;
+  color: var(--brand-deep, #0c4da2);
+}
+
+#followupView .fu-fault-item button {
+  border: 0;
+  background: transparent;
+  color: #9f2424;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+}
+
+#followupView .fu-fault-item button svg {
+  width: 14px;
+  height: 14px;
+}
+
+#followupView .fu-log-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+#followupView .fu-log-actions .btn {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+#followupView .fu-log-actions .btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+#followupView .fu-preview-card {
+  margin-top: 16px;
+  padding: 17px;
+}
+
+#followupView .fu-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+#followupView .fu-preview-head .card-title {
+  margin-bottom: 0;
+}
+
+#followupView .fu-preview-scroll {
+  overflow-x: auto;
+  background: var(--bg, #f2f6fb);
+  border: 1px solid var(--brand-border, #dce6f2);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+/* Official printable PD-03-F-05 sheet matching the attached PDF */
+.pd03-sheet {
+  width: 196mm;
+  min-width: 720px;
+  margin-inline: auto;
+  background: #fff;
+  color: #000;
+  font-family: Arial, "Segoe UI", Tahoma, sans-serif;
+  padding: 7mm 7mm 6mm;
+  box-shadow: 0 6px 24px #0e2e4f1a;
+  direction: rtl;
+  box-sizing: border-box;
+}
+
+.pd03-top {
+  display: grid;
+  grid-template-columns: 1fr 1.55fr 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pd03-meta {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: right;
+  color: #000;
+}
+
+.pd03-title {
+  text-align: center;
+  color: #000;
+}
+
+.pd03-title h3 {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.pd03-title .pd03-code {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  direction: ltr;
+  display: inline-block;
+}
+
+.pd03-logo {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.pd03-logo img {
+  width: 145px;
+  height: auto;
+  display: block;
+}
+
+.pd03-box {
+  border: 2px solid #000;
+}
+
+.pd03-month {
+  border-bottom: 1.5px solid #000;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.pd03-line {
+  border-bottom: 2px solid #000;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pd03-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 10px;
+  color: #000;
+  text-align: center;
+}
+
+.pd03-table th,
+.pd03-table td {
+  border: 1px solid #000;
+  padding: 2.5px 3px;
+  vertical-align: middle;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  height: 18px;
+}
+
+.pd03-table thead th {
+  background: #cfe2f3;
+  font-weight: 700;
+  font-size: 9.8px;
+  line-height: 1.25;
+  height: 30px;
+  border-bottom: 2px solid #000;
+}
+
+.pd03-table th.col-hrs,
+.pd03-table td.col-hrs {
+  border-inline-start: 2px solid #000;
+  border-inline-end: 2px solid #000;
+}
+
+.pd03-table tbody tr.is-friday td {
+  background: #e6e6e6;
+}
+
+.pd03-table td.col-product,
+.pd03-table td.col-reason {
+  text-align: right;
+  padding-inline: 4px;
+}
+
+.pd03-table td.col-code,
+.pd03-table td.col-date,
+.pd03-table td.col-num {
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+
+.pd03-table col.c-day { width: 8.5%; }
+.pd03-table col.c-date { width: 10%; }
+.pd03-table col.c-product { width: 16%; }
+.pd03-table col.c-code { width: 10%; }
+.pd03-table col.c-plan { width: 8%; }
+.pd03-table col.c-actual { width: 8%; }
+.pd03-table col.c-ratio { width: 8.5%; }
+.pd03-table col.c-hrs { width: 8%; }
+.pd03-table col.c-reason { width: 23%; }
+
+.pd03-footer {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.pd03-sig {
+  width: 240px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.8;
+  color: #000;
+}
+
+#followupView .fu-empty-note {
+  font-size: 12px;
+  color: var(--muted, #617b95);
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  #followupView .fu-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  #followupView .fu-target-grid.is-lines,
+  #followupView .fu-target-grid.is-machines {
+    grid-template-columns: 1fr;
+  }
+  #followupView .fu-fault-form {
+    grid-template-columns: 1fr;
+  }
+  #followupView .fu-preview-scroll {
+    padding: 10px;
+  }
+  #followupView .fu-engineer-field {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #followupView .fu-engineer-field input {
+    flex: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  #followupView .fu-mode-switch {
+    width: 100%;
+  }
+  #followupView .fu-fault-group {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dedicated A4 Portrait print layout matching PD-03-F-05 PDF */
+@page {
+  size: A4 portrait;
+  margin: 6mm;
+}
+
+@media print {
+  body.printing-pd03 {
+    background: #fff !important;
+  }
+  body.printing-pd03 > header,
+  body.printing-pd03 > .nav,
+  body.printing-pd03 > footer,
+  body.printing-pd03 > main:not(#followupView),
+  body.printing-pd03 > dialog,
+  body.printing-pd03 #followupView > :not(.fu-preview-card),
+  body.printing-pd03 #followupView .fu-preview-head {
+    display: none !important;
+  }
+  body.printing-pd03 #followupView {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body.printing-pd03 #followupView .fu-preview-card,
+  body.printing-pd03 #followupView .fu-preview-scroll {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  body.printing-pd03 .pd03-sheet {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 2mm 2mm 0 !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body.printing-pd03 .pd03-table thead th,
+  body.printing-pd03 .pd03-table tbody tr.is-friday td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body.printing-pd03 .pd03-table th,
+  body.printing-pd03 .pd03-table td {
+    height: 19px;
+    padding: 2px 3px;
+    font-size: 9.5px;
+  }
+  body.printing-pd03 .pd03-table thead th {
+    height: 28px;
+  }
+}

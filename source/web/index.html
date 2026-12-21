@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#124d94">
+<meta name="theme-color" content="#0c4da2">
 <title>KBS | مساحة عمل الإنتاج</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="kbs-theme.css">
+<link rel="stylesheet" href="followup.css">
+<link rel="stylesheet" href="sync-bar.css">
+<script type="module" src="firebase-sync.js"></script>
 <script type="module" src="app.js?v=products-six"></script>
+<script type="module" src="followup.js"></script>
 <script src="navigation.js" defer></script>
 </head>
 <body>
@@ -29,12 +33,35 @@
 <symbol id="matrix" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/></symbol>
 <symbol id="clean" viewBox="0 0 24 24"><path d="M9 3H5v18h14V9m-9-6h6v4h-6zM8 12l2 2 4-4M8 18h6m4-15v4m-2-2h4"/></symbol>
 <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9m0 0V4m0 5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15m0 0v5m0-5h5"/></symbol>
 </svg>
 <header class="top"><div class="wrap top-inner">
   <a class="brand" href="#/" aria-label="KBS الرئيسية"><div class="brand-mark" dir="ltr">KBS</div><div><strong>مساحة عمل الإنتاج</strong><small>KBS INDUSTRIAL WORKSPACE</small></div></a>
   <form action="/leave" method="post"><button class="tag signout" type="submit">تسجيل الخروج</button></form>
 </div></header>
 <div class="nav"><nav class="wrap breadcrumbs" id="breadcrumbs" aria-label="مسار التنقل"><a href="#/">الرئيسية</a></nav></div>
+<div class="sync-bar" aria-label="حالة المزامنة السحابية">
+  <div class="wrap sync-bar-inner">
+    <div class="sync-status"><span class="sync-dot" id="syncDot" aria-hidden="true"></span><span id="syncStatusText">وضع محلي — سجّل الدخول بـ Google لمزامنة Firebase</span></div>
+    <div class="sync-actions">
+      <span class="sync-user" id="syncUserLabel" hidden></span>
+      <button class="sync-btn" id="syncUploadLocal" type="button" hidden>رفع البيانات المحلية</button>
+      <button class="sync-btn" id="syncSignOut" type="button" hidden>فصل الحساب</button>
+      <button class="gsi-material-button" id="syncSignIn" type="button">
+        <span class="gsi-material-button-icon" aria-hidden="true">
+          <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+          </svg>
+        </span>
+        <span>تسجيل الدخول بـ Google</span>
+      </button>
+    </div>
+  </div>
+</div>
 <main class="wrap hub-page" id="homeView">
 <section class="hero hub-hero"><svg class="molecule" viewBox="0 0 430 230" aria-hidden="true">
       <g fill="none" stroke="#4d94c9" stroke-width="2">
@@ -52,7 +79,7 @@
       <circle cx="15" cy="158" r="5"/><circle cx="69" cy="116" r="9"/><circle cx="113" cy="136" r="7"/><circle cx="152" cy="85" r="11"/><circle cx="108" cy="41" r="6"/><circle cx="54" cy="53" r="4"/><circle cx="148" cy="195" r="8"/><circle cx="216" cy="188" r="6"/><circle cx="261" cy="120" r="11"/><circle cx="216" cy="63" r="7"/><circle cx="273" cy="28" r="5"/><circle cx="336" cy="68" r="8"/><circle cx="332" cy="131" r="9"/><circle cx="376" cy="182" r="6"/><circle cx="426" cy="153" r="4"/><circle cx="393" cy="58" r="5"/></g>
     </svg><div class="hero-text"><p class="eyebrow" dir="ltr">KBS WORKSPACE</p><h1>ديوزنا</h1><p>تقارير الإنتاج والخامات والمتابعة</p></div></section>
 <section class="homeSectionPortals"><div class="dashboardSectionHeading"><div><small>KBS WORKSPACE</small><h2>تقارير وأدوات ديوزنا</h2></div><a class="back-link" href="#/">كل الأقسام</a></div><div class="kbsPortalGrid reports-grid">
-<a class="kbsSectionPortal" href="#/dyozna/monthly"><span class="kbsSectionOrb"><svg aria-hidden="true"><use href="#chart"/></svg><b class="kbsSectionLabel">تقرير انتاج شهري</b></span></a><a class="kbsSectionPortal" href="#/dyozna/daily"><span class="kbsSectionOrb"><svg aria-hidden="true"><use href="#calendar"/></svg><b class="kbsSectionLabel">تقرير انتاج يومي</b></span></a><a class="kbsSectionPortal" href="#/dyozna/materials"><span class="kbsSectionOrb"><svg aria-hidden="true"><use href="#matrix"/></svg><b class="kbsSectionLabel">مصفوفه خامات</b></span></a><a class="kbsSectionPortal" href="#/dyozna/cleanliness"><span class="kbsSectionOrb"><svg aria-hidden="true"><use href="#clean"/></svg><b class="kbsSectionLabel">قائمة تحقق نظافة</b></span></a></div></section></main>
+<a class="kbsSectionPortal" href="#/dyozna/monthly"><span class="kbsSectionOrb"><svg aria-hidden="true"><use href="#chart"/></svg><b class="kbsSectionLabel">تقرير انتاج شهري</b></span></a><a class="kbsSectionPortal" href="#/dyozna/daily"><span class="kbsSectionOrb kbsSectionOrb--compact"><svg aria-hidden="true"><use href="#calendar"/></svg><b class="kbsSectionLabel">تقرير متابعة إنتاج قسم خلط الوصلات</b></span></a><a class="kbsSectionPortal" href="#/dyozna/materials"><span class="kbsSectionOrb"><svg aria-hidden="true"><use href="#matrix"/></svg><b class="kbsSectionLabel">مصفوفه خامات</b></span></a><a class="kbsSectionPortal" href="#/dyozna/cleanliness"><span class="kbsSectionOrb"><svg aria-hidden="true"><use href="#clean"/></svg><b class="kbsSectionLabel">قائمة تحقق نظافة</b></span></a></div></section></main>
 <main class="wrap hub-page" id="pendingView" hidden><section class="hero hub-hero"><div class="hero-text"><p class="eyebrow" dir="ltr">KBS WORKSPACE</p><h1 id="pendingTitle"></h1></div></section><section class="homeSectionPortals pending-content"><span class="pending-icon icon"><svg aria-hidden="true"><use id="pendingIcon" href="#list"/></svg></span><h2>بانتظار التجهيز</h2><p>هنجهّز محتوى الصفحة دي في التعديلات الجاية.</p><a class="btn primary" id="pendingBack" href="#/">العودة للأقسام</a></section></main>
 <main class="wrap report-page" id="reports" hidden>
   <section class="hero">
@@ -66,12 +93,17 @@
     <div class="export-panel">
       <div class="export-actions">
         <a class="btn primary export" id="export" href="#reports" download><svg><use href="#download"/></svg> تصدير Excel</a>
+        <button class="btn subtle" id="saveDrive" type="button">حفظ على Google Drive</button>
         <button class="btn subtle" id="shareExport" type="button" hidden>مشاركة ملف Excel</button>
       </div>
       <p id="exportStatus" role="status" hidden></p>
     </div>
   </section>
   <div class="month-bar"><div class="month-title"><span class="icon"><svg><use href="#calendar"/></svg></span><div><label for="month">شهر التقرير</label><small id="monthLabel"></small></div></div><div class="month-controls"><select id="month" aria-label="شهر التقرير"></select><input id="year" type="number" min="1901" max="9999" step="1" aria-label="سنة التقرير" inputmode="numeric" dir="ltr"></div></div>
+  <div class="monthly-ref-banner" role="note">
+    <span><strong>المرجع الأساسي:</strong> بيانات الخطة الشهرية محفوظة طوال الشهر ومتزامنة تلقائيًا مع تقرير متابعة الإنتاج (PD-03-F-05) ومع Firebase بعد تسجيل الدخول.</span>
+    <span id="driveArchiveStatus"></span>
+  </div>
   <details class="card balance-card">
     <summary>الرصيد الافتتاحي للأصناف <span id="balanceMonth"></span></summary>
     <form id="balanceForm">
@@ -130,6 +162,219 @@
   </div>
   <details class="catalog card"><summary>أصناف القالب <span id="productCount"></span></summary><div class="catalog-list" id="catalog"></div></details>
 </main>
+<main class="wrap report-page" id="followupView" hidden>
+  <section class="hero">
+    <svg class="molecule" viewBox="0 0 430 230" aria-hidden="true">
+      <g fill="none" stroke="#4d94c9" stroke-width="2">
+       <path d="M15 158 69 116 113 136 152 85 108 41 69 116 54 53 108 41M113 136l35 59 68-7 45-68-45-57-64 22m64-22 57-35 63 40-4 63-71-11m71 11 44 51 50-29m-90-85 57-10 30 55M148 195l-41 31"/>
+      </g><g fill="#9fcced" stroke="#5999c8" stroke-width="2">
+      <circle cx="15" cy="158" r="5"/><circle cx="69" cy="116" r="9"/><circle cx="113" cy="136" r="7"/><circle cx="152" cy="85" r="11"/><circle cx="108" cy="41" r="6"/><circle cx="54" cy="53" r="4"/><circle cx="148" cy="195" r="8"/><circle cx="216" cy="188" r="6"/><circle cx="261" cy="120" r="11"/><circle cx="216" cy="63" r="7"/><circle cx="273" cy="28" r="5"/><circle cx="336" cy="68" r="8"/><circle cx="332" cy="131" r="9"/><circle cx="376" cy="182" r="6"/><circle cx="426" cy="153" r="4"/><circle cx="393" cy="58" r="5"/></g>
+    </svg>
+    <div class="hero-text">
+      <p class="eyebrow" dir="ltr">KBS WORKSPACE <span> / </span> PD-03-F-05</p>
+      <h1>تقرير متابعة إنتاج قسم خلط الوصلات</h1>
+      <p>سجّل الإنتاج الفعلي وساعات الأعطال وأسبابها لخط إنتاج أو ماكينة واحدة، وصدّر نموذج PD-03-F-05 مطابق للطباعة وExcel.</p>
+    </div>
+    <div class="export-panel">
+      <div class="export-actions">
+        <button class="btn primary export" id="fuPrint" type="button"><svg><use href="#printer"/></svg> طباعة / PDF</button>
+        <a class="btn subtle" id="fuExport" href="#followupView" download><svg><use href="#download"/></svg> تصدير Excel</a>
+        <button class="btn subtle" id="fuShareExport" type="button" hidden>مشاركة</button>
+      </div>
+      <p id="fuExportStatus" role="status" hidden></p>
+    </div>
+  </section>
+
+  <div class="month-bar fu-meta-bar">
+    <div class="month-title">
+      <span class="icon"><svg><use href="#calendar"/></svg></span>
+      <div><label for="fuMonth">شهر التقرير</label><small id="fuMonthLabel"></small></div>
+    </div>
+    <div class="month-controls">
+      <select id="fuMonth" aria-label="شهر تقرير المتابعة"></select>
+      <input id="fuYear" type="number" min="1901" max="9999" step="1" aria-label="سنة تقرير المتابعة" inputmode="numeric" dir="ltr">
+    </div>
+    <label class="fu-engineer-field">مهندس/
+      <input id="fuEngineer" type="text" placeholder="اسم المهندس للطباعة">
+    </label>
+  </div>
+
+  <section class="card fu-mode-card" aria-label="اختيار الخط أو الماكينة">
+    <div class="fu-mode-row">
+      <div class="fu-mode-switch" role="group" aria-label="نوع التشغيل">
+        <button class="fu-mode-btn" id="fuModeLine" type="button" aria-pressed="true">خط إنتاج كامل</button>
+        <button class="fu-mode-btn" id="fuModeMachine" type="button" aria-pressed="false">ماكينة واحدة</button>
+      </div>
+      <span id="fuActiveTargetBadge" class="select-all"></span>
+    </div>
+    <div class="fu-target-grid is-lines" id="fuTargetGrid"></div>
+  </section>
+
+  <section class="stats fu-stats" aria-label="ملخص المتابعة">
+    <div class="stat"><span class="icon"><svg><use href="#list"/></svg></span><div><small>الإنتاج المخطط</small><strong id="fuStatPlanned">0</strong> <span class="unit">كجم</span></div></div>
+    <div class="stat"><span class="icon"><svg><use href="#factory"/></svg></span><div><small>الإنتاج الفعلي</small><strong id="fuStatActual">0</strong> <span class="unit">كجم</span></div></div>
+    <div class="stat"><span class="icon"><svg><use href="#chart"/></svg></span><div><small>نسبة التحقق</small><strong id="fuStatRatio">—</strong></div></div>
+    <div class="stat"><span class="icon yellow"><svg><use href="#calendar"/></svg></span><div><small>ساعات الأعطال</small><strong id="fuStatHours">0</strong> <span class="unit">ساعة</span></div></div>
+  </section>
+
+  <div class="workspace">
+    <section class="card entry" id="fuEntryCard">
+      <div class="card-title">
+        <span class="icon"><svg><use href="#plus"/></svg></span>
+        <div><h2 id="fuFormTitle">إضافة سجل متابعة يومي</h2><p>التاريخ واسم وكود الصنف يتحدثون تلقائيًا.</p></div>
+      </div>
+      <form id="fuForm">
+        <div class="fields">
+          <label class="wide">يوم الإنتاج
+            <select id="fuDay" required></select>
+          </label>
+          <div class="fu-date-auto wide" aria-live="polite">
+            <span>اليوم: <strong id="fuAutoDayName">—</strong></span>
+            <span>التاريخ: <bdi id="fuAutoDate">—</bdi></span>
+          </div>
+          <div class="fu-plan-hint wide" id="fuPlanHint" aria-live="polite"></div>
+          <label class="wide">الصنف (من أصناف الخطة الشهرية)
+            <select id="fuProduct" required><option value="">اختر الصنف من الخطة الشهرية</option></select>
+          </label>
+          <label>الأنتاج المخطط (كجم)
+            <input id="fuPlanned" type="number" min="0" step="any" inputmode="decimal" dir="ltr" placeholder="تلقائي أو يدوي">
+          </label>
+          <label>الأنتاج الفعلى (كجم)
+            <input id="fuActual" type="number" min="0" step="any" inputmode="decimal" dir="ltr" placeholder="مثال: 950">
+          </label>
+          <div class="fu-ratio-box wide" id="fuRatioBox" hidden>
+            <span>نسبة التحقق المحسوبة تلقائيًا</span>
+            <bdi id="fuRatioValue">—</bdi>
+          </div>
+          <fieldset class="fu-fault-group wide">
+            <legend class="fu-fault-legend">الأعطال والتوقفات</legend>
+            <label>رمز العطل
+              <select id="fuFaultCode"><option value="">بدون عطل</option></select>
+            </label>
+            <label>ساعات التوقف (الأعطال)
+              <input id="fuDowntime" type="number" min="0" step="any" inputmode="decimal" dir="ltr" placeholder="مثال: 1.5">
+            </label>
+            <label class="wide">سبب العطل
+              <input id="fuFaultReason" type="text" placeholder="اختر رمز العطل أو اكتب السبب مباشرة">
+            </label>
+          </fieldset>
+        </div>
+        <p class="error" id="fuError" role="alert" hidden></p>
+        <div class="actions">
+          <button class="btn primary" id="fuSave" type="submit"><svg><use href="#plus"/></svg><span>حفظ السجل</span></button>
+          <button class="btn subtle" id="fuCancel" type="button" hidden>إلغاء التعديل</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card log">
+      <div class="card-title">
+        <span class="icon"><svg><use href="#list"/></svg></span>
+        <div><h2>سجلات الشهر</h2><p>البيانات المسجّلة للخط أو الماكينة المحددة.</p></div>
+      </div>
+      <div class="fu-log-actions">
+        <button class="btn subtle" id="fuSyncPlan" type="button"><svg><use href="#sync"/></svg> مزامنة المخطط من الشهرية</button>
+        <button class="btn subtle" id="fuUndo" type="button" disabled>تراجع عن آخر عملية</button>
+      </div>
+      <p class="status" role="status" id="fuStatus" hidden></p>
+      <div class="empty" id="fuEmpty">
+        <span class="icon"><svg><use href="#box"/></svg></span>
+        <strong>لا توجد سجلات متابعة لهذا الشهر</strong>
+        <span>أضف أول سجل أو استخدم مزامنة المخطط من الخطة الشهرية.</span>
+      </div>
+      <div class="table-wrap" id="fuTableWrap" hidden>
+        <table>
+          <thead><tr><th>اليوم</th><th>الصنف</th><th>مخطط</th><th>فعلي</th><th>التحقق</th><th>أعطال</th><th><span class="sr-only">إجراءات</span></th></tr></thead>
+          <tbody id="fuRows"></tbody>
+        </table>
+      </div>
+      <div class="log-foot"><span class="dot"></span> تُحفظ سجلات المتابعة منفصلة في هذا المتصفح</div>
+    </section>
+  </div>
+
+  <details class="card fu-fault-manager">
+    <summary>إدارة رموز الأعطال <span id="fuFaultCount"></span></summary>
+    <p class="fu-empty-note" id="fuFaultEmpty">لا توجد رموز أعطال مضافة. استخدم النموذج لإضافة رمز جديد.</p>
+    <form class="fu-fault-form" id="fuFaultAddForm">
+      <label>رمز العطل
+        <input id="fuNewFaultCode" type="text" required placeholder="مثال: E01" dir="ltr">
+      </label>
+      <label>وصف / سبب العطل
+        <input id="fuNewFaultLabel" type="text" required placeholder="وصف العطل">
+      </label>
+      <button class="btn primary" type="submit">إضافة رمز</button>
+    </form>
+    <div class="fu-fault-list" id="fuFaultList"></div>
+  </details>
+
+  <section class="card fu-preview-card" aria-label="معاينة الخرج الرسمي PD-03-F-05">
+    <div class="fu-preview-head">
+      <div class="card-title">
+        <span class="icon"><svg><use href="#printer"/></svg></span>
+        <div><h2>معاينة التقرير الرسمي (PD-03-F-05)</h2><p>الشكل النهائي المطابق للملف للطباعة وحفظ PDF وتصدير Excel.</p></div>
+      </div>
+    </div>
+    <div class="fu-preview-scroll">
+      <div class="pd03-sheet" id="pd03Sheet">
+        <div class="pd03-top">
+          <div class="pd03-meta">
+            <div>الإصدار # 2</div>
+            <div>تاريخ الإصدار: 25 مارس 2024</div>
+            <div>التعديل # 0</div>
+            <div>تاريخ التعديل: 25 مارس 2024</div>
+          </div>
+          <div class="pd03-title">
+            <h3>تقرير متابعة إنتاج قسم خلط الوصلات</h3>
+            <span class="pd03-code">PD-03-F-05</span>
+          </div>
+          <div class="pd03-logo">
+            <img id="fuLogo" alt="الأمل الشريف للبلاستيك">
+          </div>
+        </div>
+        <div class="pd03-box">
+          <div class="pd03-month" id="fuSheetMonth">شهر :</div>
+          <div class="pd03-line" id="fuSheetLine">خط رقم 1 (برومكسون - كراوس 1 - هزاز 1)</div>
+          <table class="pd03-table">
+            <colgroup>
+              <col class="c-day"><col class="c-date"><col class="c-product"><col class="c-code">
+              <col class="c-plan"><col class="c-actual"><col class="c-ratio"><col class="c-hrs"><col class="c-reason">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>اليوم</th>
+                <th>التاريخ</th>
+                <th>اسم الصنف</th>
+                <th>كود الصنف</th>
+                <th>الأنتاج<br>المخطط</th>
+                <th>الأنتاج<br>الفعلى</th>
+                <th>نسبة التحقق</th>
+                <th class="col-hrs">ساعات الأعطال</th>
+                <th>سبب العطل</th>
+              </tr>
+            </thead>
+            <tbody id="fuSheetBody"></tbody>
+          </table>
+        </div>
+        <div class="pd03-footer">
+          <div class="pd03-sig">
+            <div>مهندس انتاج خامات الوصلات</div>
+            <div id="fuSheetEngineer">مهندس/</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="driveOverwriteDialog" aria-labelledby="driveOverwriteTitle">
+  <form method="dialog" id="driveOverwriteForm">
+    <h2 id="driveOverwriteTitle">تحديث النسخة المحفوظة على Google Drive</h2>
+    <p id="driveOverwriteText">توجد نسخة محفوظة مسبقًا لهذا الشهر على Google Drive. هل تريد استبدالها بالبيانات الحالية؟</p>
+    <div class="dialog-actions">
+      <button class="btn primary" id="confirmDriveOverwrite" type="submit" value="confirm">استبدال النسخة</button>
+      <button class="btn subtle" id="cancelDriveOverwrite" type="button">إلغاء</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="deleteDialog" aria-labelledby="deleteTitle">
   <form method="dialog" id="deleteForm">
     <h2 id="deleteTitle">حذف سجلات أيام محددة</h2>

@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "MonthlyPlan": {
+      "title": "MonthlyPlan",
+      "description": "Monthly production plan metadata, opening balances, and Google Drive archive status for a specific month.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "maxLength": 7, "pattern": "^\\d{4}-\\d{2}$" },
+        "balances": { "type": "object", "description": "Opening balances in kg keyed by product code." },
+        "driveArchived": { "type": "boolean" },
+        "driveFileId": { "type": "string", "maxLength": 128 },
+        "driveArchivedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "monthKey", "balances", "driveArchived", "createdAt", "updatedAt"]
+    },
+    "MonthlyRecord": {
+      "title": "MonthlyRecord",
+      "description": "Single production shift entry within a monthly production plan.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "maxLength": 7, "pattern": "^\\d{4}-\\d{2}$" },
+        "day": { "type": "integer" },
+        "shift": { "type": "integer" },
+        "code": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "mixer": { "type": "string", "maxLength": 32, "enum": ["", "plasmec", "promixon"] },
+        "machine": { "type": "string", "maxLength": 32, "enum": ["", "krauss2", "krauss1"] },
+        "quantity": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "monthKey", "day", "shift", "code", "mixer", "machine", "quantity", "createdAt", "updatedAt"]
+    },
+    "FollowupRecord": {
+      "title": "FollowupRecord",
+      "description": "Daily PD-03-F-05 follow-up entry linked to the monthly production plan for a line or individual machine.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "maxLength": 7, "pattern": "^\\d{4}-\\d{2}$" },
+        "targetKey": { "type": "string", "maxLength": 40, "pattern": "^(line|machine):[a-z0-9]+$" },
+        "day": { "type": "integer" },
+        "code": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "planned": { "type": "number" },
+        "actual": { "type": "number" },
+        "downtimeHours": { "type": "number" },
+        "faultCode": { "type": "string", "maxLength": 32 },
+        "faultReason": { "type": "string", "maxLength": 240 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "monthKey", "targetKey", "day", "code", "downtimeHours", "faultCode", "faultReason", "order", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Engineer print signature and custom fault codes added beyond the official PD-03-F-07 list.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "engineerName": { "type": "string", "maxLength": 120 },
+        "customFaultCodes": { "type": "array", "description": "Bounded list (max 100) of {code, label, category} objects." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "engineerName", "customFaultCodes", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/monthlyPlans/{monthKey}": {
+      "schema": { "$ref": "#/entities/MonthlyPlan" },
+      "description": "Primary monthly production plan metadata, opening balances, and Drive archive status owned by userId."
+    },
+    "/users/{userId}/monthlyPlans/{monthKey}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/MonthlyRecord" },
+      "description": "Individual shift production entries belonging to the parent monthly plan."
+    },
+    "/users/{userId}/followupRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/FollowupRecord" },
+      "description": "PD-03-F-05 daily follow-up entries per line or single machine owned by userId."
+    },
+    "/users/{userId}/settings/preferences": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User preferences (engineer signature name and custom fault codes)."
+    }
+  }
+}

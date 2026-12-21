@@ -1,0 +1,5 @@
+{
+  "name": "KBS Production Workspace",
+  "description": "Arabic RTL industrial production reporting portal for KBS with monthly production entry, shift splitting, equipment conflict detection, and Excel template export.",
+  "requestFramePermissions": []
+}

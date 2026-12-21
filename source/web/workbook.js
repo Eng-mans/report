@@ -116,7 +116,7 @@ function crc32(bytes) {
   return (result ^ 0xffffffff) >>> 0;
 }
 
-function zipParts(parts) {
+export function zipParts(parts) {
   const locals = [], directory = [];
   let offset = 0, directorySize = 0;
   for (const [path, bytes] of Object.entries(parts)) {

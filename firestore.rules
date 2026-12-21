@@ -1,0 +1,222 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMonthKey(key) {
+      return key is string && key.size() == 7 && key.matches('^\\d{4}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) || data[field] == null || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // Validation blueprint: MonthlyPlan
+    function isValidMonthlyPlan(data, userId, monthKey) {
+      return data.keys().hasAll(['ownerId', 'monthKey', 'balances', 'driveArchived', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'monthKey', 'balances', 'driveArchived', 'driveFileId', 'driveArchivedAt', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.monthKey is string && data.monthKey == monthKey && isValidMonthKey(data.monthKey)
+        && data.balances is map && data.balances.size() <= 20
+        && data.driveArchived is bool
+        && isValidOptionalString(data, 'driveFileId', 128)
+        && isValidOptionalString(data, 'driveArchivedAt', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: MonthlyRecord
+    function isValidMonthlyRecord(data, userId, monthKey) {
+      return data.keys().hasAll(['ownerId', 'monthKey', 'day', 'shift', 'code', 'mixer', 'machine', 'quantity', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'monthKey', 'day', 'shift', 'code', 'mixer', 'machine', 'quantity', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.monthKey is string && data.monthKey == monthKey && isValidMonthKey(data.monthKey)
+        && data.day is int && data.day >= 1 && data.day <= 31
+        && data.shift is int && data.shift >= 0 && data.shift <= 2
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32 && data.code.matches('^[A-Z0-9_\\-]+$')
+        && data.mixer is string && data.mixer.size() <= 32 && (data.mixer in ['', 'plasmec', 'promixon'])
+        && data.machine is string && data.machine.size() <= 32 && (data.machine in ['', 'krauss2', 'krauss1'])
+        && (data.mixer != '' || data.machine != '')
+        && data.quantity is number && data.quantity > 0 && data.quantity <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: FollowupRecord (PD-03-F-05)
+    function isValidFollowupRecord(data, userId) {
+      return data.keys().hasAll(['ownerId', 'monthKey', 'targetKey', 'day', 'code', 'downtimeHours', 'faultCode', 'faultReason', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'monthKey', 'targetKey', 'day', 'code', 'planned', 'actual', 'downtimeHours', 'faultCode', 'faultReason', 'order', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidMonthKey(data.monthKey)
+        && data.targetKey is string && data.targetKey.size() <= 40 && data.targetKey.matches('^(line|machine):[a-z0-9]+$')
+        && data.day is int && data.day >= 1 && data.day <= 31
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32 && data.code.matches('^[A-Z0-9_\\-]+$')
+        && isValidOptionalNumber(data, 'planned', 0, 10000000)
+        && isValidOptionalNumber(data, 'actual', 0, 10000000)
+        && data.downtimeHours is number && data.downtimeHours >= 0 && data.downtimeHours <= 24
+        && data.faultCode is string && data.faultCode.size() <= 32
+        && data.faultReason is string && data.faultReason.size() <= 240
+        && data.order is number && data.order >= 0 && data.order <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: UserPreferences
+    function isValidPreferences(data, userId) {
+      return data.keys().hasAll(['ownerId', 'engineerName', 'customFaultCodes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'engineerName', 'customFaultCodes', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.engineerName is string && data.engineerName.size() <= 120
+        && data.customFaultCodes is list && data.customFaultCodes.size() <= 100
+        && (data.customFaultCodes.size() == 0 || data.customFaultCodes[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Primary monthly production plans
+    match /users/{userId}/monthlyPlans/{monthKey} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidMonthKey(monthKey);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidMonthKey(monthKey)
+        && isValidMonthlyPlan(incoming(), userId, monthKey)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidMonthKey(monthKey)
+        && isValidMonthlyPlan(incoming(), userId, monthKey)
+        && incoming().ownerId == existing().ownerId
+        && incoming().monthKey == existing().monthKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['balances', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['driveArchived', 'driveFileId', 'driveArchivedAt', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['balances', 'driveArchived', 'driveFileId', 'driveArchivedAt', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // Subcollection: monthly production shift records
+      match /records/{recordId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidMonthKey(monthKey) && isValidId(recordId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid && resource.data.monthKey == monthKey;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidMonthKey(monthKey)
+          && isValidId(recordId)
+          && isValidMonthlyRecord(incoming(), userId, monthKey)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (
+            exists(/databases/$(database)/documents/users/$(userId)/monthlyPlans/$(monthKey)) ||
+            existsAfter(/databases/$(database)/documents/users/$(userId)/monthlyPlans/$(monthKey))
+          );
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidMonthKey(monthKey)
+          && isValidId(recordId)
+          && isValidMonthlyRecord(incoming(), userId, monthKey)
+          && incoming().ownerId == existing().ownerId
+          && incoming().monthKey == existing().monthKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['day', 'shift', 'code', 'mixer', 'machine', 'quantity', 'updatedAt']);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidMonthKey(monthKey) && isValidId(recordId);
+      }
+    }
+
+    // PD-03-F-05 Daily follow-up records
+    match /users/{userId}/followupRecords/{recordId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(recordId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(recordId)
+        && isValidFollowupRecord(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(recordId)
+        && isValidFollowupRecord(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['monthKey', 'targetKey', 'day', 'code', 'planned', 'actual', 'downtimeHours', 'faultCode', 'faultReason', 'order', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(recordId);
+    }
+
+    // User preferences (engineer name & custom fault codes)
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(userId) && settingId == 'preferences';
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && settingId == 'preferences'
+        && isValidPreferences(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && settingId == 'preferences'
+        && isValidPreferences(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['engineerName', 'customFaultCodes', 'updatedAt']);
+
+      allow delete: if false;
+    }
+  }
+}

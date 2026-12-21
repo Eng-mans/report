@@ -1,0 +1,19 @@
+{
+  "name": "kbs-production-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node source/build.mjs",
+    "start": "node server.js",
+    "lint": "node --check server.js && node --check source/build.mjs && node --check source/web/app.js && node --check source/web/navigation.js && node --check source/web/split.js && node --check source/web/workbook.js && node --check source/web/pd03f05-logo.js && node --check source/web/followup-data.js && node --check source/web/followup-xlsx.js && node --check source/web/followup.js && node --check source/web/firebase-sync.js && node --check source/web/drive-archive.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
+  }
+}

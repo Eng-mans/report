@@ -1,6 +1,8 @@
 import {equipment, makeWorkbook, migrateProductCodes, monthLength, months, products, weekday, weekdays} from "./workbook.js";
 import {shiftWeights, splitDailyQuantity} from "./split.js";
 import template from "./report-template.js";
+import {getMonthlyMeta, syncMonthlyBalances, syncMonthlyPlanChange, syncWatchMonth} from "./firebase-sync.js";
+import {isLastDayOfMonthCairo, maybeAutoArchiveMonth, uploadWorkbookToDrive} from "./drive-archive.js";
 
 const $ = id => document.getElementById(id);
 const format = new Intl.NumberFormat("ar-EG-u-nu-latn",{maximumFractionDigits:8});
@@ -219,6 +221,8 @@ function persist(records, action) {
   const updated = {...data,[key]:records,_undo:history};
   try {
     saveData(updated);
+    window.dispatchEvent(new CustomEvent("kbs:monthly-updated", {detail: {monthKey: key}}));
+    syncMonthlyPlanChange(key, records, balances());
     return true;
   } catch {
     const message = "تعذّر حفظ السجل. تحقّق من إتاحة التخزين في المتصفح.";
@@ -240,7 +244,9 @@ $("balanceForm").addEventListener("submit",event => {
   const values = Object.fromEntries([...balanceInputs].filter(([,input]) => input.value !== "")
     .map(([code,input]) => [code,input.valueAsNumber]));
   try {
-    saveData({...data,_balances:{...data._balances,[monthKey()]:values}});
+    const key = monthKey();
+    saveData({...data,_balances:{...data._balances,[key]:values}});
+    syncMonthlyBalances(key, values);
     render();
     $("balanceStatus").textContent = "تم حفظ الرصيد بالكيلو للشهر المحدد.";
   } catch {
@@ -315,8 +321,11 @@ function changeMonth() {
   selectedDays = new Set([defaultDay]);
   selectedShifts = new Set(shiftWeights.keys());
   $("status").textContent = "";
+  syncWatchMonth(monthKey());
   renderBalances();
   render();
+  updateDriveArchiveStatus();
+  checkAutoDriveArchive();
 }
 
 $("record").addEventListener("submit", event => {
@@ -457,5 +466,101 @@ window.addEventListener("storage", event => {
   if (editing && !entries().some(row => row.id === editing)) reset();
   renderBalances();
   render();
+});
+const driveStatusEl = $("driveArchiveStatus");
+function updateDriveArchiveStatus() {
+  if (!driveStatusEl) return;
+  const meta = getMonthlyMeta(monthKey());
+  const rowCount = entries().length;
+  if (meta?.driveArchived) {
+    const dt = meta.driveArchivedAt ? new Date(meta.driveArchivedAt).toLocaleDateString("ar-EG") : "";
+    const base = dt ? `تم حفظ نسخة على Drive (${dt})` : "تم حفظ نسخة على Drive";
+    driveStatusEl.textContent = rowCount === 0
+      ? `${base} — تنبيه: لا توجد سجلات إنتاج مضافة لهذا الشهر حاليًا.`
+      : `${base}.`;
+  } else if (isLastDayOfMonthCairo(year, month) && rowCount > 0) {
+    driveStatusEl.textContent = "اليوم آخر يوم في الشهر ولم تُحفظ نسخة على Drive بعد — اضغط «حفظ على Drive».";
+  } else {
+    driveStatusEl.textContent = "سيتم الحفظ التلقائي على Drive في آخر يوم بالشهر عند فتح الموقع.";
+  }
+}
+
+async function performDriveSave(existingFileId = "") {
+  const btn = $("saveDrive");
+  if (!btn) return;
+  btn.disabled = true;
+  exportNotice("جارٍ رفع نسخة الخطة الشهرية إلى Google Drive...");
+  try {
+    const fileName = exportName();
+    const rowCount = entries().length;
+    const bytes = makeWorkbook(template, year, month, entries(), balances());
+    const result = await uploadWorkbookToDrive({
+      monthKey: monthKey(),
+      fileName,
+      bytes,
+      existingFileId,
+      interactive: true,
+    });
+    if (result) {
+      exportNotice(
+        rowCount === 0
+          ? `تم حفظ الملف (${fileName}) على Google Drive — تنبيه: الملف فارغ لأنه لا توجد سجلات إنتاج مضافة لهذا الشهر بعد.`
+          : `تم حفظ الملف (${fileName}) في مجلد KBS Production Reports على Google Drive.`,
+      );
+      updateDriveArchiveStatus();
+    }
+  } catch (error) {
+    exportNotice(error?.status === 401 ? error.message : "تعذّر الحفظ على Google Drive. تأكّد من تسجيل الدخول بـ Google وإعادة المحاولة.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$("saveDrive")?.addEventListener("click", () => {
+  const meta = getMonthlyMeta(monthKey());
+  if (meta?.driveArchived && meta?.driveFileId) {
+    $("driveOverwriteText").textContent = `توجد نسخة محفوظة مسبقًا لملف ${exportName()} على Google Drive. هل تريد استبدالها بالبيانات الحالية؟`;
+    $("driveOverwriteDialog").showModal();
+    return;
+  }
+  performDriveSave("");
+});
+
+$("cancelDriveOverwrite")?.addEventListener("click", () => $("driveOverwriteDialog").close());
+$("driveOverwriteForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+  $("driveOverwriteDialog").close();
+  const meta = getMonthlyMeta(monthKey());
+  performDriveSave(meta?.driveFileId || "");
+});
+
+function checkAutoDriveArchive() {
+  maybeAutoArchiveMonth({
+    year,
+    month,
+    monthKey: monthKey(),
+    records: entries(),
+    buildBytes: () => makeWorkbook(template, year, month, entries(), balances()),
+    onStatus: msg => {
+      if (driveStatusEl) driveStatusEl.textContent = msg;
+      exportNotice(msg);
+    },
+  });
+}
+
+window.addEventListener("kbs:cloud-sync", event => {
+  const type = event.detail?.type;
+  if (type === "monthly-records" || type === "monthly-meta") {
+    try { data = migrateProductCodes(JSON.parse(localStorage.getItem(storageKey)) || {}); } catch { return; }
+    if (editing && !entries().some(row => row.id === editing)) reset();
+    renderBalances();
+    render();
+    updateDriveArchiveStatus();
+    checkAutoDriveArchive();
+  }
+  if (type === "drive-token" || type === "auth") {
+    updateDriveArchiveStatus();
+    checkAutoDriveArchive();
+  }
 });
 changeMonth();
